@@ -3,8 +3,17 @@
   "name": "io.kompy/walmart",
   "title": "Kompy Walmart",
   "description": "Live Walmart data for AI agents: products, search, sellers, reviews and price history.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://kompy.io/docs/mcp",
+  "icons": [
+    {
+      "src": "https://kompy.io/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/kompy-io/walmart-mcp",
     "source": "github"
@@ -16,8 +25,8 @@
       "headers": [
         {
           "name": "X-API-Key",
-          "description": "Kompy API key (starts with wmp_). Get one at https://kompy.io/dashboard",
-          "isRequired": true,
+          "description": "Optional Kompy API key (starts with wmp_), for clients without OAuth. Clients with OAuth sign in with Google instead.",
+          "isRequired": false,
           "isSecret": true
         }
       ]

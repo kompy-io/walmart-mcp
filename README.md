@@ -6,28 +6,32 @@
 
 Live Walmart marketplace data for AI agents: products, search, sellers, reviews, price history and sales estimates, as clean JSON over MCP.
 
-Kompy is a hosted MCP server. There is nothing to install or run: point your MCP client at the endpoint and add your API key.
+Kompy is a hosted MCP server. There is nothing to install or run: point your MCP client at the endpoint and sign in with Google.
 
 | | |
 |---|---|
 | **Endpoint** | `https://api.kompy.io/mcp` |
 | **Transport** | Streamable HTTP |
-| **Auth** | `X-API-Key` header ([get a key](https://kompy.io/dashboard)) |
+| **Auth** | OAuth (sign in with Google), or an `X-API-Key` header ([get a key](https://kompy.io/dashboard)) |
 | **Docs** | [kompy.io/docs/mcp](https://kompy.io/docs/mcp) |
 
 ## Quick start
 
-1. Sign in at [kompy.io](https://kompy.io/dashboard) and create an API key (keys start with `wmp_`).
-2. Add the server to your client using one of the configs below.
+1. Add `https://api.kompy.io/mcp` to your client using one of the configs below.
+2. Connect and sign in with Google when your client asks. A Kompy account is created on first sign-in, and the client gets its own API key, which you can revoke from the [dashboard](https://kompy.io/dashboard).
 3. Ask your agent something like *"What's the Walmart price history of the Apple AirPods Pro 2?"*
+
+### Claude and ChatGPT
+
+Add a custom connector with the URL `https://api.kompy.io/mcp`, then connect and sign in with Google.
 
 ### Claude Code
 
 ```bash
-claude mcp add kompy --transport http \
-  https://api.kompy.io/mcp \
-  --header "X-API-Key: wmp_your_api_key"
+claude mcp add --transport http kompy https://api.kompy.io/mcp
 ```
+
+Then run `/mcp` in Claude Code and choose **Authenticate** for kompy.
 
 ### Cursor
 
@@ -36,12 +40,13 @@ claude mcp add kompy --transport http \
 {
   "mcpServers": {
     "kompy": {
-      "url": "https://api.kompy.io/mcp",
-      "headers": { "X-API-Key": "wmp_your_api_key" }
+      "url": "https://api.kompy.io/mcp"
     }
   }
 }
 ```
+
+Cursor opens the Google sign-in the first time the server connects.
 
 ### OpenClaw
 
@@ -57,7 +62,9 @@ claude mcp add kompy --transport http \
 }
 ```
 
-### Any MCP client
+### With an API key
+
+For clients without OAuth support, create an API key at [kompy.io/dashboard](https://kompy.io/dashboard) (keys start with `wmp_`) and send it as a header:
 
 ```json
 {
@@ -92,6 +99,7 @@ claude mcp add kompy --transport http \
 | `browse` | A category's product listing |
 | `content_page` | A department landing page's product carousels |
 | `brand_page` | A brand's page |
+| `account` | Your credit balance and refill date (free) |
 
 Full parameters for every tool: [kompy.io/docs/mcp](https://kompy.io/docs/mcp).
 
@@ -104,7 +112,7 @@ Full parameters for every tool: [kompy.io/docs/mcp](https://kompy.io/docs/mcp).
 
 ## Pricing
 
-Every tool call uses credits from your Kompy plan, the same as the REST API. See [kompy.io/pricing](https://kompy.io/pricing).
+Every tool call uses credits from your Kompy plan, the same as the REST API. The `account` tool is free. See [kompy.io/pricing](https://kompy.io/pricing).
 
 ## REST API
 
