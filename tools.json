@@ -1,0 +1,686 @@
+{
+  "instructions": "Kompy provides live Walmart marketplace data. Tool routing: stock/inventory quantities → seller_offers_b2b (per-fulfillment availableQuantity; 9999 means untracked/plenty); product details, pricing, variants → product (hides exact stock unless low); catalog search with price/rating filters → search; lookup by UPC/EAN → barcode; customer reviews → reviews; price/offer changes over time → history_product and history_offers; seller-level catalog stats (buybox %, WFS %, catalog adds/removals) → seller_statistics; how well a product sells (estimated unit sales and revenue) → sales_estimation; remaining credits → account (free); a seller's identity, rating and contact details → seller_page, its curated best-sellers → seller_featured_products, its full product list → seller_catalog; browsing the catalog by category → departments, then department (a department's categories), then follow each entry's type: browse (a category's product listing, by category_id), content_page (a landing page's product carousels), brand_page (a brand's page) or department.",
+  "apiUrl": "https://api.kompy.io/api/v1",
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Account and credits"
+      },
+      "description": "Your Kompy account: credit balance, how many calls you can still make (credits_available, including overage), and when credits refill. Free to call; data tools cost 1 credit per call.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "account",
+      "title": "Account and credits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Search by barcode"
+      },
+      "description": "Search by barcode — Looks up a Walmart product by its UPC/EAN/ISBN barcode.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "description": "Barcode value (numeric only) (e.g. \"012345678905\")",
+            "pattern": "^[0-9]+$",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "US ZIP code the results are answered for (store selection, local price and availability). Defaults to Walmart's 95829 location. (e.g. \"40218\")",
+            "pattern": "^[0-9]{5}$",
+            "type": "string"
+          },
+          "type": {
+            "description": "Barcode format (e.g. \"ean\") (default ean)",
+            "enum": [
+              "upc",
+              "ean",
+              "isbn"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "name": "barcode",
+      "title": "Search by barcode"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Brand page"
+      },
+      "description": "Brand page — Returns a brand's landing page (walmart.com/brand/<slug>/<id>) as the app shows it: product carousels, \"shop by category\" cards and banners linking to its sub-pages. A sub-page (e.g. Nintendo Switch 2 accessories) is one paged product grid.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Brand page id — the id of a brand entry or link from the department, content-page or brand-page endpoints, or the number in a walmart.com/brand/<slug>/<id> link (e.g. 10030719 for Nintendo) (e.g. \"10030719\")",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page of the brand's product grid, 40 products per page (see the grid section's pagination). From page 2 on only the grid is returned; a page past its last comes back with the grid's pagination and no products. Pages with no grid ignore it (e.g. \"2\") (default 1)",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "brand_page",
+      "title": "Brand page"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Browse a category"
+      },
+      "description": "Browse a category — Lists the products of a Walmart category (the app's category browse page) by category path id: organic items and pagination, 20 items per page. Category ids come from department and landing-page entries or from walmart.com/browse URLs.",
+      "inputSchema": {
+        "properties": {
+          "category_id": {
+            "description": "Category path id, from the department or content-page endpoints (browse entries) or a walmart.com/browse URL — department and sub-category ids joined by \"_\" (e.g. \"1085666_1007039_6013946\")",
+            "pattern": "^[1-9][0-9]{0,11}(_[1-9][0-9]{0,11}){0,9}$",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page number, 20 organic items per page. Walmart serves only about the first 400 items of a category, so pages past 20 come back empty whatever the reported maxPage; stop at the first page without organic items (hasMorePages is always false) (e.g. \"1\") (default 1)",
+            "maximum": 25,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sort": {
+            "description": "Sort order (e.g. \"best_seller\") (default best_match)",
+            "enum": [
+              "best_match",
+              "price_low",
+              "price_high",
+              "best_seller",
+              "new",
+              "rating_high"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "category_id"
+        ],
+        "type": "object"
+      },
+      "name": "browse",
+      "title": "Browse a category"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Department landing page"
+      },
+      "description": "Department landing page — Returns a department or category landing page (walmart.com/cp/<slug>/<id>): its canonical URL and its merchandised sections, product carousels and grids with full product tiles, and \"shop by category\" cards and banner links typed by where they lead (browse, content_page, brand, product, search).",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Content page id — the number in a /cp/<slug>/<id> link, or a department id (e.g. 1085666 for Beauty) (e.g. \"1085666\")",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "content_page",
+      "title": "Department landing page"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Department categories"
+      },
+      "description": "Department categories — Lists a department's categories as the app's department menu shows them. Each entry is typed by where it leads: browse (a category product listing, with its category_id), content_page (a landing page), brand (a brand page) or department (a nested department).",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Department id, as returned by the departments endpoint (e.g. 2636 for Gaming) (e.g. \"2636\")",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "department",
+      "title": "Department categories"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "All departments"
+      },
+      "description": "All departments — Lists Walmart's top-level departments as the app's \"All Departments\" screen shows them (Grocery, Tech, Gaming, Beauty, ...), each with its department id. The list is merchandised by Walmart and includes seasonal entries.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "departments",
+      "title": "All departments"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Offer history"
+      },
+      "description": "Per-seller offer history for a product — price, stock, and seller changes over time.",
+      "inputSchema": {
+        "properties": {
+          "from": {
+            "description": "start of range, RFC3339 timestamp",
+            "type": "string"
+          },
+          "limit": {
+            "description": "max snapshots, 1-1000 (default 100)",
+            "type": "integer"
+          },
+          "offer_id": {
+            "description": "restrict to a single offer ID",
+            "type": "string"
+          },
+          "product_id": {
+            "description": "Walmart item ID (us_item_id)",
+            "type": "string"
+          },
+          "to": {
+            "description": "end of range, RFC3339 timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "type": "object"
+      },
+      "name": "history_offers",
+      "title": "Offer history"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Product stats history"
+      },
+      "description": "Product-level price history — buy-box price snapshots over time.",
+      "inputSchema": {
+        "properties": {
+          "from": {
+            "description": "start of range, RFC3339 timestamp",
+            "type": "string"
+          },
+          "limit": {
+            "description": "max snapshots, 1-1000 (default 100)",
+            "type": "integer"
+          },
+          "product_id": {
+            "description": "Walmart item ID (us_item_id)",
+            "type": "string"
+          },
+          "to": {
+            "description": "end of range, RFC3339 timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "type": "object"
+      },
+      "name": "history_product",
+      "title": "Product stats history"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Get product by ID"
+      },
+      "description": "Get product by ID — Fetches live product data from Walmart by item ID, including pricing, availability, offers, and variants. availableQuantity is null unless stock is low.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart item ID (the numeric string from the product URL) (e.g. \"14513064851\")",
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "US ZIP code the results are answered for (store selection, local price and availability). Defaults to Walmart's 95829 location. (e.g. \"40218\")",
+            "pattern": "^[0-9]{5}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "product",
+      "title": "Get product by ID"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Get product reviews"
+      },
+      "description": "Get product reviews — Fetches paginated customer reviews for a Walmart product, including ratings, review text, photos, and helpful vote counts.",
+      "inputSchema": {
+        "properties": {
+          "count_only": {
+            "description": "Return only review counts without full review content (e.g. \"true\") (default false)",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Walmart item ID (e.g. \"14513064851\")",
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Reviews per page (max 50) (e.g. \"20\") (default 20)",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page number (e.g. \"1\") (default 1)",
+            "type": "integer"
+          },
+          "rating": {
+            "description": "Filter by star rating (e.g. \"5\")",
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "type": "integer"
+          },
+          "sort": {
+            "description": "Sort method (e.g. \"relevancy\") (default relevancy)",
+            "enum": [
+              "relevancy",
+              "submission-desc",
+              "submission-asc",
+              "rating-desc",
+              "rating-asc"
+            ],
+            "type": "string"
+          },
+          "verified_only": {
+            "description": "Return only verified reviews. Also sets count_only to true if not explicitly provided. (e.g. \"true\") (default false)",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "reviews",
+      "title": "Get product reviews"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Sales estimation"
+      },
+      "description": "Estimated daily and monthly unit sales and revenue for a product, with a confidence score (0–1).",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart item ID — the numeric string from the product URL (e.g. \"14513064851\")",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "sales_estimation",
+      "title": "Sales estimation"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Search products"
+      },
+      "description": "Search products — Searches the Walmart catalog and returns paginated product listings with prices, ratings, and availability.",
+      "inputSchema": {
+        "properties": {
+          "in_stock": {
+            "description": "Only return items that are in stock (e.g. \"true\") (default true)",
+            "type": "boolean"
+          },
+          "max_price": {
+            "description": "Maximum price filter (e.g. \"50\")",
+            "type": "number"
+          },
+          "min_price": {
+            "description": "Minimum price filter (e.g. \"10\")",
+            "type": "number"
+          },
+          "page": {
+            "description": "Page number (e.g. \"1\") (default 1)",
+            "type": "integer"
+          },
+          "postal_code": {
+            "description": "US ZIP code the results are answered for (store selection, local price and availability). Defaults to Walmart's 95829 location. (e.g. \"40218\")",
+            "pattern": "^[0-9]{5}$",
+            "type": "string"
+          },
+          "q": {
+            "description": "Search query (e.g. \"wireless earbuds\")",
+            "type": "string"
+          },
+          "sort": {
+            "description": "Sort method (e.g. \"best_match\") (default best_match)",
+            "enum": [
+              "best_match",
+              "price_low",
+              "price_high",
+              "best_seller",
+              "new",
+              "rating_high"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "type": "object"
+      },
+      "name": "search",
+      "title": "Search products"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Seller product catalog"
+      },
+      "description": "Seller product catalog — Pages through a seller's full product catalog (the storefront's \"Shop all\" grid) by catalog seller ID, returning up to 40 products per page with prices, ratings, and availability. Walmart limits this to 25 pages per seller (1000 products); the page param is clamped to 25.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart seller ID — the short 9-digit numeric display/catalog seller ID (e.g. 103131326), not the 32-char internal sellerId (e.g. \"103131326\")",
+            "pattern": "^[0-9]{3,15}$",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page number of the seller's catalog (40 products per page). Walmart caps this at 25 pages (1000 products); higher values are clamped to 25. (e.g. \"1\") (default 1)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "seller_catalog",
+      "title": "Seller product catalog"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Seller featured products"
+      },
+      "description": "Seller featured products — Returns a seller's featured products by catalog seller ID: the curated \"Top picks\" on the seller's storefront landing page, compiled by Walmart (generally the seller's best sellers). Up to 40 products with prices, ratings, and availability.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart seller ID — the short 9-digit numeric display/catalog seller ID (e.g. 103131326), not the 32-char internal sellerId (e.g. \"103131326\")",
+            "pattern": "^[0-9]{3,15}$",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Number of featured products to return (1-40). Values above 40 are clamped to 40. (e.g. \"40\") (default 40)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "seller_featured_products",
+      "title": "Seller featured products"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "All seller offers (B2B)"
+      },
+      "description": "All seller offers (B2B) — Lists every seller's offer for an item with per-fulfillment stock counts (fulfillmentOptions[].availableQuantity), prices, and delivery options. A quantity of 9999 is a sentinel meaning untracked/plenty, not a real count.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart item ID (e.g. \"10452492\")",
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "seller_offers_b2b",
+      "title": "All seller offers (B2B)"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "All seller offers (B2C)"
+      },
+      "description": "All seller offers (B2C) — Lists every seller's offer for an item as seen by the consumer app: prices, sellers, and delivery options. Exact stock counts are not included.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart item ID (e.g. \"5555422266\")",
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "seller_offers_b2c",
+      "title": "All seller offers (B2C)"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Seller page"
+      },
+      "description": "Seller page — Returns a seller's identity and profile by catalog seller ID: display and legal names, Pro-seller status, customer review summary and rating breakdown, about text, and business contact details (address, phone, email). Not every seller exposes every field, so treat individual fields as optional.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart seller ID — the short 9-digit numeric display/catalog seller ID (e.g. 101045134), not the 32-char internal sellerId (e.g. \"101045134\")",
+            "pattern": "^[0-9]{3,15}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "seller_page",
+      "title": "Seller page"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Seller statistics"
+      },
+      "description": "Tracked-seller catalog statistics: buybox win rate, Walmart-fulfilled (WFS) rate, in-stock rate, average price, and products added/removed between daily catalog snapshots. An unknown seller is verified live: nonexistent sellers return a not-found error, existing ones start being tracked and return null fields until their first snapshot completes.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Walmart catalog seller ID — the short numeric ID (e.g. \"103131326\")",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "seller_statistics",
+      "title": "Seller statistics"
+    }
+  ],
+  "routes": {
+    "account": {
+      "path": "/account",
+      "raw": false
+    },
+    "barcode": {
+      "path": "/walmart/barcode/{code}",
+      "raw": true
+    },
+    "brand_page": {
+      "path": "/walmart/brand-page",
+      "raw": true
+    },
+    "browse": {
+      "path": "/walmart/browse",
+      "raw": true
+    },
+    "content_page": {
+      "path": "/walmart/content-page",
+      "raw": true
+    },
+    "department": {
+      "path": "/walmart/department",
+      "raw": true
+    },
+    "departments": {
+      "path": "/walmart/departments",
+      "raw": true
+    },
+    "history_offers": {
+      "path": "/walmart/history/offers",
+      "raw": false
+    },
+    "history_product": {
+      "path": "/walmart/history/product",
+      "raw": false
+    },
+    "product": {
+      "path": "/walmart/product/{id}",
+      "raw": true
+    },
+    "reviews": {
+      "path": "/walmart/reviews/{id}",
+      "raw": true
+    },
+    "sales_estimation": {
+      "path": "/walmart/sales-estimation/{id}",
+      "raw": false
+    },
+    "search": {
+      "path": "/walmart/search",
+      "raw": true
+    },
+    "seller_catalog": {
+      "path": "/walmart/seller-catalog/{id}",
+      "raw": true
+    },
+    "seller_featured_products": {
+      "path": "/walmart/seller-featured-products/{id}",
+      "raw": true
+    },
+    "seller_offers_b2b": {
+      "path": "/walmart/seller-offers/b2b/{id}",
+      "raw": true
+    },
+    "seller_offers_b2c": {
+      "path": "/walmart/seller-offers/b2c/{id}",
+      "raw": true
+    },
+    "seller_page": {
+      "path": "/walmart/seller-page/{id}",
+      "raw": true
+    },
+    "seller_statistics": {
+      "path": "/walmart/seller-statistics/{id}",
+      "raw": false
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "kompy-walmart-mcp",
+  "version": "1.1.1",
+  "description": "Walmart MCP Server by Kompy: live Walmart products, search, sellers, reviews and price history for AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kompy-walmart-mcp": "index.js"
+  },
+  "files": [
+    "index.js",
+    "tools.json"
+  ],
+  "scripts": {
+    "start": "node index.js",
+    "sync-tools": "node scripts/sync-tools.mjs",
+    "test": "node scripts/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kompy-io/walmart-mcp.git"
+  },
+  "homepage": "https://kompy.io/docs/mcp",
+  "keywords": ["mcp", "walmart", "modelcontextprotocol", "kompy"],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}
