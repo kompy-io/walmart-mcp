@@ -26,7 +26,7 @@
         "readOnlyHint": true,
         "title": "Search by barcode"
       },
-      "description": "Search by barcode — Looks up a Walmart product by its UPC/EAN/ISBN barcode.",
+      "description": "Search by barcode. Looks up a Walmart product by its UPC/EAN/ISBN barcode.",
       "inputSchema": {
         "properties": {
           "code": {
@@ -65,11 +65,11 @@
         "readOnlyHint": true,
         "title": "Brand page"
       },
-      "description": "Brand page — Returns a brand's landing page (walmart.com/brand/<slug>/<id>) as the app shows it: product carousels, \"shop by category\" cards and banners linking to its sub-pages. A sub-page (e.g. Nintendo Switch 2 accessories) is one paged product grid.",
+      "description": "Brand page. Returns a brand's landing page (walmart.com/brand/<slug>/<id>) as the app shows it: product carousels, \"shop by category\" cards and banners linking to its sub-pages. A sub-page (e.g. Nintendo Switch 2 accessories) is one paged product grid.",
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Brand page id — the id of a brand entry or link from the department, content-page or brand-page endpoints, or the number in a walmart.com/brand/<slug>/<id> link (e.g. 10030719 for Nintendo) (e.g. \"10030719\")",
+            "description": "Brand page id: the id of a brand entry or link from the department, content-page or brand-page endpoints, or the number in a walmart.com/brand/<slug>/<id> link (e.g. 10030719 for Nintendo) (e.g. \"10030719\")",
             "pattern": "^[1-9][0-9]{0,11}$",
             "type": "string"
           },
@@ -96,11 +96,11 @@
         "readOnlyHint": true,
         "title": "Browse a category"
       },
-      "description": "Browse a category — Lists the products of a Walmart category (the app's category browse page) by category path id: organic items and pagination, 20 items per page. Category ids come from department and landing-page entries or from walmart.com/browse URLs.",
+      "description": "Browse a category. Lists the products of a Walmart category (the app's category browse page) by category path id: organic items and pagination, 20 items per page. Category ids come from department and landing-page entries or from walmart.com/browse URLs.",
       "inputSchema": {
         "properties": {
           "category_id": {
-            "description": "Category path id, from the department or content-page endpoints (browse entries) or a walmart.com/browse URL — department and sub-category ids joined by \"_\" (e.g. \"1085666_1007039_6013946\")",
+            "description": "Category path id, from the department or content-page endpoints (browse entries) or a walmart.com/browse URL: department and sub-category ids joined by \"_\" (e.g. \"1085666_1007039_6013946\")",
             "pattern": "^[1-9][0-9]{0,11}(_[1-9][0-9]{0,11}){0,9}$",
             "type": "string"
           },
@@ -139,11 +139,11 @@
         "readOnlyHint": true,
         "title": "Department landing page"
       },
-      "description": "Department landing page — Returns a department or category landing page (walmart.com/cp/<slug>/<id>): its canonical URL and its merchandised sections, product carousels and grids with full product tiles, and \"shop by category\" cards and banner links typed by where they lead (browse, content_page, brand, product, search).",
+      "description": "Department landing page. Returns a department or category landing page (walmart.com/cp/<slug>/<id>): its canonical URL and its merchandised sections, product carousels and grids with full product tiles, and \"shop by category\" cards and banner links typed by where they lead (browse, content_page, brand, product, search).",
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Content page id — the number in a /cp/<slug>/<id> link, or a department id (e.g. 1085666 for Beauty) (e.g. \"1085666\")",
+            "description": "Content page id: the number in a /cp/<slug>/<id> link, or a department id (e.g. 1085666 for Beauty) (e.g. \"1085666\")",
             "pattern": "^[1-9][0-9]{0,11}$",
             "type": "string"
           }
@@ -164,7 +164,7 @@
         "readOnlyHint": true,
         "title": "Department categories"
       },
-      "description": "Department categories — Lists a department's categories as the app's department menu shows them. Each entry is typed by where it leads: browse (a category product listing, with its category_id), content_page (a landing page), brand (a brand page) or department (a nested department).",
+      "description": "Department categories. Lists a department's categories as the app's department menu shows them. Each entry is typed by where it leads: browse (a category product listing, with its category_id), content_page (a landing page), brand (a brand page) or department (a nested department).",
       "inputSchema": {
         "properties": {
           "id": {
@@ -189,7 +189,7 @@
         "readOnlyHint": true,
         "title": "All departments"
       },
-      "description": "All departments — Lists Walmart's top-level departments as the app's \"All Departments\" screen shows them (Grocery, Tech, Gaming, Beauty, ...), each with its department id. The list is merchandised by Walmart and includes seasonal entries.",
+      "description": "All departments. Lists Walmart's top-level departments as the app's \"All Departments\" screen shows them (Grocery, Tech, Gaming, Beauty, ...), each with its department id. The list is merchandised by Walmart and includes seasonal entries.",
       "inputSchema": {
         "properties": {},
         "type": "object"
@@ -205,7 +205,7 @@
         "readOnlyHint": true,
         "title": "Offer history"
       },
-      "description": "Per-seller offer history for a product — price, stock, and seller changes over time.",
+      "description": "Per-seller offer history for a product: price, stock, and seller changes over time.",
       "inputSchema": {
         "properties": {
           "from": {
@@ -245,7 +245,7 @@
         "readOnlyHint": true,
         "title": "Product stats history"
       },
-      "description": "Product-level price history — buy-box price snapshots over time.",
+      "description": "Product-level price history: buy-box price snapshots over time.",
       "inputSchema": {
         "properties": {
           "from": {
@@ -281,7 +281,7 @@
         "readOnlyHint": true,
         "title": "Get product by ID"
       },
-      "description": "Get product by ID — Fetches live product data from Walmart by item ID, including pricing, availability, offers, and variants. availableQuantity is null unless stock is low.",
+      "description": "Get product by ID. Fetches live product data from Walmart by item ID, including pricing, availability, offers, and variants. availableQuantity is null unless stock is low.",
       "inputSchema": {
         "properties": {
           "id": {
@@ -311,7 +311,7 @@
         "readOnlyHint": true,
         "title": "Get product reviews"
       },
-      "description": "Get product reviews — Fetches paginated customer reviews for a Walmart product, including ratings, review text, photos, and helpful vote counts.",
+      "description": "Get product reviews. Fetches paginated customer reviews for a Walmart product, including ratings, review text, photos, and helpful vote counts.",
       "inputSchema": {
         "properties": {
           "count_only": {
@@ -378,7 +378,7 @@
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Walmart item ID — the numeric string from the product URL (e.g. \"14513064851\")",
+            "description": "Walmart item ID: the numeric string from the product URL (e.g. \"14513064851\")",
             "type": "string"
           }
         },
@@ -398,7 +398,7 @@
         "readOnlyHint": true,
         "title": "Search products"
       },
-      "description": "Search products — Searches the Walmart catalog and returns paginated product listings with prices, ratings, and availability.",
+      "description": "Search products. Searches the Walmart catalog and returns paginated product listings with prices, ratings, and availability.",
       "inputSchema": {
         "properties": {
           "in_stock": {
@@ -455,11 +455,11 @@
         "readOnlyHint": true,
         "title": "Seller product catalog"
       },
-      "description": "Seller product catalog — Pages through a seller's full product catalog (the storefront's \"Shop all\" grid) by catalog seller ID, returning up to 40 products per page with prices, ratings, and availability. Walmart limits this to 25 pages per seller (1000 products); the page param is clamped to 25.",
+      "description": "Seller product catalog. Pages through a seller's full product catalog (the storefront's \"Shop all\" grid) by catalog seller ID, returning up to 40 products per page with prices, ratings, and availability. Walmart limits this to 25 pages per seller (1000 products); the page param is clamped to 25.",
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Walmart seller ID — the short 9-digit numeric display/catalog seller ID (e.g. 103131326), not the 32-char internal sellerId (e.g. \"103131326\")",
+            "description": "Walmart seller ID: the short 9-digit numeric display/catalog seller ID (e.g. 103131326), not the 32-char internal sellerId (e.g. \"103131326\")",
             "pattern": "^[0-9]{3,15}$",
             "type": "string"
           },
@@ -484,11 +484,11 @@
         "readOnlyHint": true,
         "title": "Seller featured products"
       },
-      "description": "Seller featured products — Returns a seller's featured products by catalog seller ID: the curated \"Top picks\" on the seller's storefront landing page, compiled by Walmart (generally the seller's best sellers). Up to 40 products with prices, ratings, and availability.",
+      "description": "Seller featured products. Returns a seller's featured products by catalog seller ID: the curated \"Top picks\" on the seller's storefront landing page, compiled by Walmart (generally the seller's best sellers). Up to 40 products with prices, ratings, and availability.",
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Walmart seller ID — the short 9-digit numeric display/catalog seller ID (e.g. 103131326), not the 32-char internal sellerId (e.g. \"103131326\")",
+            "description": "Walmart seller ID: the short 9-digit numeric display/catalog seller ID (e.g. 103131326), not the 32-char internal sellerId (e.g. \"103131326\")",
             "pattern": "^[0-9]{3,15}$",
             "type": "string"
           },
@@ -513,7 +513,7 @@
         "readOnlyHint": true,
         "title": "All seller offers (B2B)"
       },
-      "description": "All seller offers (B2B) — Lists every seller's offer for an item with per-fulfillment stock counts (fulfillmentOptions[].availableQuantity), prices, and delivery options. A quantity of 9999 is a sentinel meaning untracked/plenty, not a real count.",
+      "description": "All seller offers (B2B). Lists every seller's offer for an item with per-fulfillment stock counts (fulfillmentOptions[].availableQuantity), prices, and delivery options. A quantity of 9999 is a sentinel meaning untracked/plenty, not a real count.",
       "inputSchema": {
         "properties": {
           "id": {
@@ -538,7 +538,7 @@
         "readOnlyHint": true,
         "title": "All seller offers (B2C)"
       },
-      "description": "All seller offers (B2C) — Lists every seller's offer for an item as seen by the consumer app: prices, sellers, and delivery options. Exact stock counts are not included.",
+      "description": "All seller offers (B2C). Lists every seller's offer for an item as seen by the consumer app: prices, sellers, and delivery options. Exact stock counts are not included.",
       "inputSchema": {
         "properties": {
           "id": {
@@ -563,11 +563,11 @@
         "readOnlyHint": true,
         "title": "Seller page"
       },
-      "description": "Seller page — Returns a seller's identity and profile by catalog seller ID: display and legal names, Pro-seller status, customer review summary and rating breakdown, about text, and business contact details (address, phone, email). Not every seller exposes every field, so treat individual fields as optional.",
+      "description": "Seller page. Returns a seller's identity and profile by catalog seller ID: display and legal names, Pro-seller status, customer review summary and rating breakdown, about text, and business contact details (address, phone, email). Not every seller exposes every field, so treat individual fields as optional.",
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Walmart seller ID — the short 9-digit numeric display/catalog seller ID (e.g. 101045134), not the 32-char internal sellerId (e.g. \"101045134\")",
+            "description": "Walmart seller ID: the short 9-digit numeric display/catalog seller ID (e.g. 101045134), not the 32-char internal sellerId (e.g. \"101045134\")",
             "pattern": "^[0-9]{3,15}$",
             "type": "string"
           }
@@ -592,7 +592,7 @@
       "inputSchema": {
         "properties": {
           "id": {
-            "description": "Walmart catalog seller ID — the short numeric ID (e.g. \"103131326\")",
+            "description": "Walmart catalog seller ID: the short numeric ID (e.g. \"103131326\")",
             "type": "string"
           }
         },
