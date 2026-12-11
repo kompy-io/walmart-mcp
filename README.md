@@ -4,6 +4,10 @@
 
 # Walmart MCP Server by Kompy
 
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.kompy%2Fwalmart-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.kompy/walmart)
+
+<a href="https://glama.ai/mcp/servers/kompy-io/walmart-mcp"><img width="380" height="200" src="https://glama.ai/mcp/servers/kompy-io/walmart-mcp/badge" alt="Walmart MCP Server by Kompy on Glama" /></a>
+
 Live Walmart marketplace data for AI agents: products, search, sellers, reviews, price history and sales estimates, as clean JSON over MCP.
 
 Kompy is a hosted MCP server, and that is the recommended way to use it: there is nothing to install or run, just point your MCP client at the endpoint and sign in with Google. Prefer a local stdio server? See [Run locally](#run-locally-stdio).
