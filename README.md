@@ -6,7 +6,7 @@
 
 Live Walmart marketplace data for AI agents: products, search, sellers, reviews, price history and sales estimates, as clean JSON over MCP.
 
-Kompy is a hosted MCP server. There is nothing to install or run: point your MCP client at the endpoint and sign in with Google.
+Kompy is a hosted MCP server, and that is the recommended way to use it: there is nothing to install or run, just point your MCP client at the endpoint and sign in with Google. Prefer a local stdio server? See [Run locally](#run-locally-stdio).
 
 | | |
 |---|---|
@@ -77,6 +77,47 @@ For clients without OAuth support, create an API key at [kompy.io/dashboard](htt
 }
 ```
 
+## Run locally (stdio)
+
+This repository also contains a small local MCP server for clients that only speak stdio. It exposes the same tools as the hosted server and calls the [Kompy REST API](https://kompy.io/docs) with your API key. Requires Node.js 20 or newer and an API key from [kompy.io/dashboard](https://kompy.io/dashboard).
+
+Run it straight from GitHub:
+
+```bash
+KOMPY_API_KEY=wmp_your_api_key npx -y github:kompy-io/walmart-mcp
+```
+
+Or from a local clone:
+
+```bash
+git clone https://github.com/kompy-io/walmart-mcp.git
+cd walmart-mcp && npm install
+KOMPY_API_KEY=wmp_your_api_key node index.js
+```
+
+Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "kompy": {
+      "command": "node",
+      "args": ["/path/to/walmart-mcp/index.js"],
+      "env": { "KOMPY_API_KEY": "wmp_your_api_key" }
+    }
+  }
+}
+```
+
+To skip the clone, use `"command": "npx"` with `"args": ["-y", "github:kompy-io/walmart-mcp"]` instead.
+
+| Variable | |
+|---|---|
+| `KOMPY_API_KEY` | Your Kompy API key. Required for tool calls; the server starts and lists tools without it. |
+| `KOMPY_API_URL` | Optional API base URL override. Defaults to `https://api.kompy.io/api/v1`. |
+
+`tools.json` is generated from the hosted server with `npm run sync-tools`, so both servers expose identical tools. `npm test` starts the server over stdio and checks it.
+
 ## Tools
 
 | Tool | What it returns |
@@ -125,4 +166,4 @@ Prefer plain HTTP? Every tool is also a REST endpoint. See the [API docs](https:
 
 ## License
 
-This repository (docs and listing material) is MIT licensed. The Kompy service is subject to the [Kompy terms](https://kompy.io/terms) and [privacy policy](https://kompy.io/privacy).
+This repository (local server, docs and listing material) is MIT licensed. The Kompy service is subject to the [Kompy terms](https://kompy.io/terms) and [privacy policy](https://kompy.io/privacy).
