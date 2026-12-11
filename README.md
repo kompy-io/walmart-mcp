@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="listing/banner.jpg" alt="Kompy Walmart MCP server" width="720">
+  <img src="listing/banner.jpg" alt="Walmart MCP Server by Kompy" width="720">
 </p>
 
-# Kompy Walmart MCP Server
+# Walmart MCP Server by Kompy
 
 Live Walmart marketplace data for AI agents: products, search, sellers, reviews, price history and sales estimates, as clean JSON over MCP.
 

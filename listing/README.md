@@ -4,7 +4,7 @@ Copy from here for every directory and registry submission, so Kompy is describe
 
 ## Name
 
-Kompy Walmart MCP Server
+Walmart MCP Server by Kompy
 
 Short form: **Kompy**
 
