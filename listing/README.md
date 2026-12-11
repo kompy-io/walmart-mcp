@@ -60,7 +60,7 @@ walmart, walmart api, walmart mcp, walmart mcp server, walmart product data, wal
 | File | Use |
 |---|---|
 | `logo.svg` | Logo, vector |
-| `logo.png` | Logo, 512x512, transparent corners |
+| `logo.png` | Logo, 512x512 |
 | `banner.jpg` | Banner / social card, 1200x630 |
 
 Screenshots of a real agent session still to add (see the listing kit card).
