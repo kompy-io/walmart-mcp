@@ -1,5 +1,5 @@
 {
-  "instructions": "Kompy provides live Walmart marketplace data. Tool routing: stock/inventory quantities → seller_offers_b2b (per-fulfillment availableQuantity; 9999 means untracked/plenty); product details, pricing, variants → product (hides exact stock unless low); catalog search with price/rating filters → search; finding recorded products by price drop, seller, brand, reviews, dimensions or stock → query_products (count_products for the number of matches); lookup by UPC/EAN → barcode; customer reviews → reviews; price/offer changes over time → history_product and history_offers; seller-level catalog stats (buybox %, WFS %, catalog adds/removals) → seller_statistics; how well a product sells (estimated unit sales and revenue) → sales_estimation; remaining credits → account (free); a seller's identity, rating and contact details → seller_page, its curated best-sellers → seller_featured_products, its full product list → seller_catalog; browsing the catalog by category → departments, then department (a department's categories), then follow each entry's type: browse (a category's product listing, by category_id), content_page (a landing page's product carousels), brand_page (a brand's page) or department.",
+  "instructions": "Kompy provides live Walmart marketplace data. Tool routing: stock/inventory quantities → seller_offers_b2b (per-fulfillment availableQuantity; 9999 means untracked/plenty); product details, pricing, variants → product (hides exact stock unless low); catalog search with price/rating filters → search; finding recorded products by price drop, seller, brand, reviews, dimensions or stock → query_products (count_products for the number of matches); lookup by UPC/EAN → barcode; customer reviews → reviews; price, stock and seller changes over time → history_offers; review, rating, offer count and badge changes over time → history_product (includes the buy box price); seller-level catalog stats (buybox %, WFS %, catalog adds/removals) → seller_statistics; how well a product sells (estimated unit sales and revenue) → sales_estimation; remaining credits → account (free); a seller's identity, rating and contact details → seller_page, its curated best-sellers → seller_featured_products, its full product list → seller_catalog; browsing the catalog by category → departments, then department (a department's categories), then follow each entry's type: browse (a category's product listing, by category_id), content_page (a landing page's product carousels), brand_page (a brand's page) or department.",
   "apiUrl": "https://api.kompy.io/api/v1",
   "tools": [
     {
@@ -397,8 +397,16 @@
       "description": "Per-seller offer history for a product: price, stock, and seller changes over time.",
       "inputSchema": {
         "properties": {
+          "fields": {
+            "description": "comma-separated field names to return (e.g. \"price,was_price\"); overrides groups",
+            "type": "string"
+          },
           "from": {
             "description": "start of range, RFC3339 timestamp",
+            "type": "string"
+          },
+          "groups": {
+            "description": "comma-separated field groups to return, for a smaller response: pricing, availability, shipping, fulfillment, limits (default all)",
             "type": "string"
           },
           "limit": {
@@ -434,11 +442,19 @@
         "readOnlyHint": true,
         "title": "Product stats history"
       },
-      "description": "Product-level price history: buy-box price snapshots over time.",
+      "description": "Product history over time: review count, average rating, offer count, variant count and badges, each snapshot with the buy box offer (price, seller, stock) at that time.",
       "inputSchema": {
         "properties": {
+          "fields": {
+            "description": "comma-separated field names to return (e.g. \"review_count,average_rating\"); overrides groups",
+            "type": "string"
+          },
           "from": {
             "description": "start of range, RFC3339 timestamp",
+            "type": "string"
+          },
+          "groups": {
+            "description": "comma-separated field groups to return, for a smaller response: reviews, stats, identity, badges (default all)",
             "type": "string"
           },
           "limit": {
