@@ -1,5 +1,5 @@
 {
-  "instructions": "Kompy provides live Walmart marketplace data. Tool routing: stock/inventory quantities → seller_offers_b2b (per-fulfillment availableQuantity; 9999 means untracked/plenty); product details, pricing, variants → product (hides exact stock unless low); catalog search with price/rating filters → search; lookup by UPC/EAN → barcode; customer reviews → reviews; price/offer changes over time → history_product and history_offers; seller-level catalog stats (buybox %, WFS %, catalog adds/removals) → seller_statistics; how well a product sells (estimated unit sales and revenue) → sales_estimation; remaining credits → account (free); a seller's identity, rating and contact details → seller_page, its curated best-sellers → seller_featured_products, its full product list → seller_catalog; browsing the catalog by category → departments, then department (a department's categories), then follow each entry's type: browse (a category's product listing, by category_id), content_page (a landing page's product carousels), brand_page (a brand's page) or department.",
+  "instructions": "Kompy provides live Walmart marketplace data. Tool routing: stock/inventory quantities → seller_offers_b2b (per-fulfillment availableQuantity; 9999 means untracked/plenty); product details, pricing, variants → product (hides exact stock unless low); catalog search with price/rating filters → search; finding recorded products by price drop, seller, brand, reviews, dimensions or stock → query_products (count_products for the number of matches); lookup by UPC/EAN → barcode; customer reviews → reviews; price/offer changes over time → history_product and history_offers; seller-level catalog stats (buybox %, WFS %, catalog adds/removals) → seller_statistics; how well a product sells (estimated unit sales and revenue) → sales_estimation; remaining credits → account (free); a seller's identity, rating and contact details → seller_page, its curated best-sellers → seller_featured_products, its full product list → seller_catalog; browsing the catalog by category → departments, then department (a department's categories), then follow each entry's type: browse (a category's product listing, by category_id), content_page (a landing page's product carousels), brand_page (a brand's page) or department.",
   "apiUrl": "https://api.kompy.io/api/v1",
   "tools": [
     {
@@ -65,7 +65,7 @@
         "readOnlyHint": true,
         "title": "Brand page"
       },
-      "description": "Brand page. Returns a brand's landing page (walmart.com/brand/<slug>/<id>) as the app shows it: product carousels, \"shop by category\" cards and banners linking to its sub-pages. A sub-page (e.g. Nintendo Switch 2 accessories) is one paged product grid.",
+      "description": "Brand page. Returns a brand's landing page (walmart.com/brand/<slug>/<id>): product carousels, \"shop by category\" cards and banners linking to its sub-pages. A sub-page (e.g. Nintendo Switch 2 accessories) is one paged product grid.",
       "inputSchema": {
         "properties": {
           "id": {
@@ -96,7 +96,7 @@
         "readOnlyHint": true,
         "title": "Browse a category"
       },
-      "description": "Browse a category. Lists the products of a Walmart category (the app's category browse page) by category path id: organic items and pagination, 20 items per page. Category ids come from department and landing-page entries or from walmart.com/browse URLs.",
+      "description": "Browse a category. Lists the products of a Walmart category by category path id: organic items and pagination, 20 items per page. Category ids come from department and landing-page entries or from walmart.com/browse URLs.",
       "inputSchema": {
         "properties": {
           "category_id": {
@@ -162,9 +162,198 @@
         "idempotentHint": true,
         "openWorldHint": true,
         "readOnlyHint": true,
+        "title": "Count matching products"
+      },
+      "description": "Counts the recorded Walmart products that match a set of Product Finder filters.",
+      "inputSchema": {
+        "properties": {
+          "at_lowest_price": {
+            "description": "Buy Box price is at the lowest Kompy has recorded for that offer, and has been higher before",
+            "type": "boolean"
+          },
+          "badge": {
+            "description": "Comma-separated badge keys, any-of (e.g. ROLLBACK, CLEARANCE, BESTSELLER)",
+            "type": "string"
+          },
+          "brand": {
+            "description": "Exact brand, case-insensitive",
+            "type": "string"
+          },
+          "delivery_within": {
+            "description": "Delivery no later than now plus this duration (e.g. 72h, 3d)",
+            "type": "string"
+          },
+          "details_updated_within": {
+            "description": "The whole product (reviews, badges, title, Buy Box) was read within this duration (e.g. 24h, 7d)",
+            "type": "string"
+          },
+          "free_shipping": {
+            "description": "Offer ships free",
+            "type": "boolean"
+          },
+          "height_max": {
+            "description": "Maximum assembled height, inches",
+            "type": "number"
+          },
+          "height_min": {
+            "description": "Minimum assembled height, inches",
+            "type": "number"
+          },
+          "length_max": {
+            "description": "Maximum assembled length, inches",
+            "type": "number"
+          },
+          "length_min": {
+            "description": "Minimum assembled length, inches",
+            "type": "number"
+          },
+          "name": {
+            "description": "Full-text search over the product name (case-insensitive, word-based): matches whole words and their inflections, not arbitrary substrings. A multi-word value matches as a phrase; wrap in quotes to force an exact phrase.",
+            "type": "string"
+          },
+          "offers_max": {
+            "description": "Maximum marketplace offer count",
+            "type": "integer"
+          },
+          "offers_min": {
+            "description": "Minimum marketplace offer count",
+            "type": "integer"
+          },
+          "on_sale": {
+            "description": "Offer price is reduced",
+            "type": "boolean"
+          },
+          "pickup": {
+            "description": "Store pickup available",
+            "type": "boolean"
+          },
+          "price_changed_within": {
+            "description": "Buy Box price last changed within this duration (e.g. 24h, 7d)",
+            "type": "string"
+          },
+          "price_drop_30d_max": {
+            "description": "Maximum price drop: percent the Buy Box price is below its 30-day average",
+            "type": "number"
+          },
+          "price_drop_30d_min": {
+            "description": "Minimum price drop: percent the Buy Box price is below its 30-day average",
+            "type": "number"
+          },
+          "price_drop_90d_max": {
+            "description": "Maximum price drop: percent the Buy Box price is below its 90-day average",
+            "type": "number"
+          },
+          "price_drop_90d_min": {
+            "description": "Minimum price drop: percent the Buy Box price is below its 90-day average",
+            "type": "number"
+          },
+          "price_max": {
+            "description": "Maximum offer price, USD",
+            "type": "number"
+          },
+          "price_min": {
+            "description": "Minimum offer price, USD",
+            "type": "number"
+          },
+          "price_updated_within": {
+            "description": "The matching offer's price and stock were read within this duration (e.g. 24h, 7d)",
+            "type": "string"
+          },
+          "rating_max": {
+            "description": "Maximum average rating (0-5)",
+            "type": "number"
+          },
+          "rating_min": {
+            "description": "Minimum average rating (0-5)",
+            "type": "number"
+          },
+          "reviews_max": {
+            "description": "Maximum review count",
+            "type": "integer"
+          },
+          "reviews_min": {
+            "description": "Minimum review count",
+            "type": "integer"
+          },
+          "savings_max": {
+            "description": "Maximum offer savings amount, USD",
+            "type": "number"
+          },
+          "savings_min": {
+            "description": "Minimum offer savings amount, USD",
+            "type": "number"
+          },
+          "seller_id": {
+            "description": "Offer seller ID",
+            "type": "string"
+          },
+          "seller_name": {
+            "description": "Substring of offer seller name, case-insensitive",
+            "type": "string"
+          },
+          "shelf": {
+            "description": "Exact category shelf, case-insensitive",
+            "type": "string"
+          },
+          "stock": {
+            "description": "Comma-separated stock states, any-of: in_stock, low_stock, out_of_stock",
+            "type": "string"
+          },
+          "upc": {
+            "description": "Exact UPC",
+            "type": "string"
+          },
+          "updated_within": {
+            "description": "Any part of the product was updated within this duration (e.g. 24h, 30m, 7d). One offer's price is enough: see price_updated_within and details_updated_within",
+            "type": "string"
+          },
+          "us_item_id": {
+            "description": "Exact numeric Walmart item ID",
+            "type": "string"
+          },
+          "variants_max": {
+            "description": "Maximum variant count",
+            "type": "integer"
+          },
+          "variants_min": {
+            "description": "Minimum variant count",
+            "type": "integer"
+          },
+          "weight_max": {
+            "description": "Maximum assembled weight, pounds",
+            "type": "number"
+          },
+          "weight_min": {
+            "description": "Minimum assembled weight, pounds",
+            "type": "number"
+          },
+          "wfs": {
+            "description": "Offer fulfilled by Walmart (WFS)",
+            "type": "boolean"
+          },
+          "width_max": {
+            "description": "Maximum assembled width, inches",
+            "type": "number"
+          },
+          "width_min": {
+            "description": "Minimum assembled width, inches",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "name": "count_products",
+      "title": "Count matching products"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
         "title": "Department categories"
       },
-      "description": "Department categories. Lists a department's categories as the app's department menu shows them. Each entry is typed by where it leads: browse (a category product listing, with its category_id), content_page (a landing page), brand (a brand page) or department (a nested department).",
+      "description": "Department categories. Lists a department's categories. Each entry is typed by where it leads: browse (a category product listing, with its category_id), content_page (a landing page), brand (a brand page) or department (a nested department).",
       "inputSchema": {
         "properties": {
           "id": {
@@ -189,7 +378,7 @@
         "readOnlyHint": true,
         "title": "All departments"
       },
-      "description": "All departments. Lists Walmart's top-level departments as the app's \"All Departments\" screen shows them (Grocery, Tech, Gaming, Beauty, ...), each with its department id. The list is merchandised by Walmart and includes seasonal entries.",
+      "description": "All departments. Lists Walmart's top-level departments (Grocery, Tech, Gaming, Beauty, ...), each with its department id. The list is merchandised by Walmart and includes seasonal entries.",
       "inputSchema": {
         "properties": {},
         "type": "object"
@@ -281,13 +470,19 @@
         "readOnlyHint": true,
         "title": "Get product by ID"
       },
-      "description": "Get product by ID. Fetches live product data from Walmart by item ID, including pricing, availability, offers, and variants. availableQuantity is null unless stock is low.",
+      "description": "Get product by ID. Returns current product data by Walmart item ID, including pricing, availability, offers, and variants. availableQuantity is null unless stock is low.",
       "inputSchema": {
         "properties": {
           "id": {
             "description": "Walmart item ID (the numeric string from the product URL) (e.g. \"14513064851\")",
             "pattern": "^[1-9][0-9]{0,14}$",
             "type": "string"
+          },
+          "max_age": {
+            "description": "Oldest answer you accept, in seconds: a recorded answer up to this old is returned at once (X-Cache: HIT, with its age in X-Cache-Age), otherwise the data is fetched live. 0 always fetches live. Ignored with a non-default postal_code. (e.g. \"3600\")",
+            "maximum": 2592000,
+            "pattern": "^[0-9]+$",
+            "type": "integer"
           },
           "postal_code": {
             "description": "US ZIP code the results are answered for (store selection, local price and availability). Defaults to Walmart's 95829 location. (e.g. \"40218\")",
@@ -309,9 +504,233 @@
         "idempotentHint": true,
         "openWorldHint": true,
         "readOnlyHint": true,
+        "title": "Product Finder"
+      },
+      "description": "Product Finder. Searches Kompy's database of recorded Walmart products by price, price drop against the 30 or 90-day average, reviews, rating, offers, dimensions, stock, badges, brand, category, seller, fulfillment and freshness. Returns up to 40 products per page. Data is recorded, not live: scraped_at and each offer's last_seen_at say how recent it is.",
+      "inputSchema": {
+        "properties": {
+          "at_lowest_price": {
+            "description": "Buy Box price is at the lowest Kompy has recorded for that offer, and has been higher before",
+            "type": "boolean"
+          },
+          "badge": {
+            "description": "Comma-separated badge keys, any-of (e.g. ROLLBACK, CLEARANCE, BESTSELLER)",
+            "type": "string"
+          },
+          "brand": {
+            "description": "Exact brand, case-insensitive",
+            "type": "string"
+          },
+          "delivery_within": {
+            "description": "Delivery no later than now plus this duration (e.g. 72h, 3d)",
+            "type": "string"
+          },
+          "details_updated_within": {
+            "description": "The whole product (reviews, badges, title, Buy Box) was read within this duration (e.g. 24h, 7d)",
+            "type": "string"
+          },
+          "free_shipping": {
+            "description": "Offer ships free",
+            "type": "boolean"
+          },
+          "height_max": {
+            "description": "Maximum assembled height, inches",
+            "type": "number"
+          },
+          "height_min": {
+            "description": "Minimum assembled height, inches",
+            "type": "number"
+          },
+          "length_max": {
+            "description": "Maximum assembled length, inches",
+            "type": "number"
+          },
+          "length_min": {
+            "description": "Minimum assembled length, inches",
+            "type": "number"
+          },
+          "limit": {
+            "default": 25,
+            "description": "Results per page (1-40)",
+            "maximum": 40,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Full-text search over the product name (case-insensitive, word-based): matches whole words and their inflections, not arbitrary substrings. A multi-word value matches as a phrase; wrap in quotes to force an exact phrase.",
+            "type": "string"
+          },
+          "offers_max": {
+            "description": "Maximum marketplace offer count",
+            "type": "integer"
+          },
+          "offers_min": {
+            "description": "Minimum marketplace offer count",
+            "type": "integer"
+          },
+          "on_sale": {
+            "description": "Offer price is reduced",
+            "type": "boolean"
+          },
+          "page": {
+            "default": 1,
+            "description": "Page number (1-100)",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pickup": {
+            "description": "Store pickup available",
+            "type": "boolean"
+          },
+          "price_changed_within": {
+            "description": "Buy Box price last changed within this duration (e.g. 24h, 7d)",
+            "type": "string"
+          },
+          "price_drop_30d_max": {
+            "description": "Maximum price drop: percent the Buy Box price is below its 30-day average",
+            "type": "number"
+          },
+          "price_drop_30d_min": {
+            "description": "Minimum price drop: percent the Buy Box price is below its 30-day average",
+            "type": "number"
+          },
+          "price_drop_90d_max": {
+            "description": "Maximum price drop: percent the Buy Box price is below its 90-day average",
+            "type": "number"
+          },
+          "price_drop_90d_min": {
+            "description": "Minimum price drop: percent the Buy Box price is below its 90-day average",
+            "type": "number"
+          },
+          "price_max": {
+            "description": "Maximum offer price, USD",
+            "type": "number"
+          },
+          "price_min": {
+            "description": "Minimum offer price, USD",
+            "type": "number"
+          },
+          "price_updated_within": {
+            "description": "The matching offer's price and stock were read within this duration (e.g. 24h, 7d)",
+            "type": "string"
+          },
+          "rating_max": {
+            "description": "Maximum average rating (0-5)",
+            "type": "number"
+          },
+          "rating_min": {
+            "description": "Minimum average rating (0-5)",
+            "type": "number"
+          },
+          "reviews_max": {
+            "description": "Maximum review count",
+            "type": "integer"
+          },
+          "reviews_min": {
+            "description": "Minimum review count",
+            "type": "integer"
+          },
+          "savings_max": {
+            "description": "Maximum offer savings amount, USD",
+            "type": "number"
+          },
+          "savings_min": {
+            "description": "Minimum offer savings amount, USD",
+            "type": "number"
+          },
+          "seller_id": {
+            "description": "Offer seller ID",
+            "type": "string"
+          },
+          "seller_name": {
+            "description": "Substring of offer seller name, case-insensitive",
+            "type": "string"
+          },
+          "shelf": {
+            "description": "Exact category shelf, case-insensitive",
+            "type": "string"
+          },
+          "sort": {
+            "default": "-updated",
+            "description": "Sort field; \"-\" prefix for descending. updated orders by last update. drop_30d and drop_90d order by price drop and leave out products without price statistics.",
+            "enum": [
+              "price",
+              "-price",
+              "offers",
+              "-offers",
+              "reviews",
+              "-reviews",
+              "rating",
+              "-rating",
+              "updated",
+              "-updated",
+              "drop_30d",
+              "-drop_30d",
+              "drop_90d",
+              "-drop_90d"
+            ],
+            "type": "string"
+          },
+          "stock": {
+            "description": "Comma-separated stock states, any-of: in_stock, low_stock, out_of_stock",
+            "type": "string"
+          },
+          "upc": {
+            "description": "Exact UPC",
+            "type": "string"
+          },
+          "updated_within": {
+            "description": "Any part of the product was updated within this duration (e.g. 24h, 30m, 7d). One offer's price is enough: see price_updated_within and details_updated_within",
+            "type": "string"
+          },
+          "us_item_id": {
+            "description": "Exact numeric Walmart item ID",
+            "type": "string"
+          },
+          "variants_max": {
+            "description": "Maximum variant count",
+            "type": "integer"
+          },
+          "variants_min": {
+            "description": "Minimum variant count",
+            "type": "integer"
+          },
+          "weight_max": {
+            "description": "Maximum assembled weight, pounds",
+            "type": "number"
+          },
+          "weight_min": {
+            "description": "Minimum assembled weight, pounds",
+            "type": "number"
+          },
+          "wfs": {
+            "description": "Offer fulfilled by Walmart (WFS)",
+            "type": "boolean"
+          },
+          "width_max": {
+            "description": "Maximum assembled width, inches",
+            "type": "number"
+          },
+          "width_min": {
+            "description": "Minimum assembled width, inches",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "name": "query_products",
+      "title": "Product Finder"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
         "title": "Get product reviews"
       },
-      "description": "Get product reviews. Fetches paginated customer reviews for a Walmart product, including ratings, review text, photos, and helpful vote counts.",
+      "description": "Get product reviews. Returns paginated customer reviews for a Walmart product, including ratings, review text, photos, and helpful vote counts.",
       "inputSchema": {
         "properties": {
           "count_only": {
@@ -402,7 +821,7 @@
       "inputSchema": {
         "properties": {
           "in_stock": {
-            "description": "Only return items that are in stock (e.g. \"true\") (default true)",
+            "description": "Only return items that are in stock (e.g. \"true\") (default false)",
             "type": "boolean"
           },
           "max_price": {
@@ -427,7 +846,7 @@
             "type": "string"
           },
           "sort": {
-            "description": "Sort method (e.g. \"best_match\") (default best_match)",
+            "description": "Sort method. best_match is Walmart's default order (e.g. \"best_match\") (default best_match)",
             "enum": [
               "best_match",
               "price_low",
@@ -511,9 +930,9 @@
         "idempotentHint": true,
         "openWorldHint": true,
         "readOnlyHint": true,
-        "title": "All seller offers (B2B)"
+        "title": "All seller offers with stock counts"
       },
-      "description": "All seller offers (B2B). Lists every seller's offer for an item with per-fulfillment stock counts (fulfillmentOptions[].availableQuantity), prices, and delivery options. A quantity of 9999 is a sentinel meaning untracked/plenty, not a real count.",
+      "description": "All seller offers with stock counts. Lists every seller's offer for an item with per-fulfillment stock counts (fulfillmentOptions[].availableQuantity), prices, and delivery options. A quantity of 9999 is a sentinel meaning untracked/plenty, not a real count.",
       "inputSchema": {
         "properties": {
           "id": {
@@ -528,7 +947,7 @@
         "type": "object"
       },
       "name": "seller_offers_b2b",
-      "title": "All seller offers (B2B)"
+      "title": "All seller offers with stock counts"
     },
     {
       "annotations": {
@@ -536,9 +955,9 @@
         "idempotentHint": true,
         "openWorldHint": true,
         "readOnlyHint": true,
-        "title": "All seller offers (B2C)"
+        "title": "All seller offers"
       },
-      "description": "All seller offers (B2C). Lists every seller's offer for an item as seen by the consumer app: prices, sellers, and delivery options. Exact stock counts are not included.",
+      "description": "All seller offers. Lists every seller's offer for an item as shoppers see it: prices, sellers, and delivery options. Exact stock counts are not included.",
       "inputSchema": {
         "properties": {
           "id": {
@@ -553,7 +972,7 @@
         "type": "object"
       },
       "name": "seller_offers_b2c",
-      "title": "All seller offers (B2C)"
+      "title": "All seller offers"
     },
     {
       "annotations": {
@@ -626,6 +1045,10 @@
       "path": "/walmart/content-page",
       "raw": true
     },
+    "count_products": {
+      "path": "/walmart/products/count",
+      "raw": false
+    },
     "department": {
       "path": "/walmart/department",
       "raw": true
@@ -645,6 +1068,10 @@
     "product": {
       "path": "/walmart/product/{id}",
       "raw": true
+    },
+    "query_products": {
+      "path": "/walmart/products",
+      "raw": false
     },
     "reviews": {
       "path": "/walmart/reviews/{id}",

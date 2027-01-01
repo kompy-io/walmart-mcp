@@ -14,18 +14,19 @@ Live Walmart data for AI agents: products, search, sellers, reviews and price hi
 
 ## Short description (about 300 characters)
 
-Kompy gives AI agents live Walmart marketplace data over MCP: product details, catalog search, barcode lookup, reviews, seller offers and stock, seller stats, full price history and sales estimates. Hosted, nothing to install: add https://api.kompy.io/mcp with your API key.
+Kompy gives AI agents live Walmart marketplace data over MCP: product details, catalog search, barcode lookup, reviews, seller offers and stock, seller stats, full price history and sales estimates. Hosted, nothing to install: add https://api.kompy.io/mcp and sign in.
 
 ## Long description
 
 Kompy is a hosted MCP server for Walmart marketplace data. It lets Claude, Cursor, ChatGPT and any MCP client look up products, search the catalog, read reviews, compare seller offers and see how prices have changed over time, all as clean JSON.
 
-18 tools cover:
+21 tools cover:
 
 - **Products:** details, variants, pricing and availability by item ID, UPC or EAN
 - **Search and browse:** catalog search with price and rating filters, departments, categories, brand pages
+- **Product Finder:** recorded products filtered by price drop, reviews, rating, stock, brand or seller
 - **Sellers:** every offer on a product, per-fulfillment stock quantities, seller catalogs and stats (buy box win rate, WFS rate)
-- **History:** product and per-seller price and offer history
+- **History:** price, stock and seller changes per offer; reviews, rating and badges per product
 - **Sales:** estimated daily and monthly unit sales and revenue
 
 Built for Walmart sellers, e-commerce analysts, price trackers and anyone building agents that shop or research on Walmart. The same data is available as a REST API.
@@ -34,7 +35,7 @@ Built for Walmart sellers, e-commerce analysts, price trackers and anyone buildi
 
 - Endpoint: `https://api.kompy.io/mcp`
 - Transport: Streamable HTTP
-- Auth: `X-API-Key` header, key from https://kompy.io/dashboard
+- Auth: OAuth (sign in with Google or GitHub), or an `X-API-Key` header with a key from https://kompy.io/dashboard
 - Registry name: `io.kompy/walmart`
 
 ## Categories
